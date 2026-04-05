@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+{% block title %}{{ app.company_name }} — Angelica Job Tracker{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+  <div>
+    <h1 class="h3 mb-1">{{ app.company_name }}</h1>
+    <p class="text-muted mb-0">{{ app.job_title }} · <span class="badge text-bg-secondary">{{ app.status }}</span></p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{{ url_for('applications.application_edit', app_id=app.id) }}" class="btn btn-outline-primary">Edit</a>
+    <a href="{{ url_for('applications.applications_list') }}" class="btn btn-outline-secondary">Back to list</a>
+    <form method="post" action="{{ url_for('applications.application_delete', app_id=app.id) }}"
+          class="d-inline" data-confirm-delete>
+      <button type="submit" class="btn btn-outline-danger">Delete</button>
+    </form>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white fw-semibold">Application details</div>
+      <ul class="list-group list-group-flush">
+        <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Location</span><span>{{ app.location or '—' }}</span></li>
+        <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Work mode</span><span>{{ app.work_mode }}</span></li>
+        <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Salary range</span><span>{{ app.salary_range or '—' }}</span></li>
+        <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Source</span><span>{{ app.source }}</span></li>
+        <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Date applied</span><span>{{ app.date_applied or '—' }}</span></li>
+      </ul>
+      <div class="card-body border-top">
+        <div class="text-muted small mb-1">Notes</div>
+        <div class="pre-wrap">{{ app.notes or '—' }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="accordion" id="detailAccordion">
+      <div class="accordion-item">
+        <h2 class="accordion-header">
+          <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#fu">
+            Follow-ups <span class="badge bg-primary ms-2">{{ follow_ups | length }}</span>
+          </button>
+        </h2>
+        <div id="fu" class="accordion-collapse collapse show" data-bs-parent="#detailAccordion">
+          <div class="accordion-body">
+            <form method="post" action="{{ url_for('applications.add_follow_up', app_id=app.id) }}" class="row g-2 mb-3 small border rounded p-3 bg-light">
+              <div class="col-md-4">
+                <label class="form-label">Follow-up date <span class="text-danger">*</span></label>
+                <input type="date" class="form-control form-control-sm" name="follow_up_date" required>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Type <span class="text-danger">*</span></label>
+                <input type="text" class="form-control form-control-sm" name="follow_up_type" required placeholder="Email, call, thank-you…">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Description</label>
+                <input type="text" class="form-control form-control-sm" name="description" placeholder="Optional details">
+              </div>
+              <div class="col-12 text-end">
+                <button type="submit" class="btn btn-sm btn-primary">Add follow-up</button>
+              </div>
+            </form>
+            <div class="table-responsive">
+              <table class="table table-sm table-bordered bg-white mb-0">
+                <thead class="table-light"><tr><th>Date</th><th>Type</th><th>Description</th></tr></thead>
+                <tbody>
+                  {% for f in follow_ups %}
+                  <tr>
+                    <td class="text-nowrap">{{ f.follow_up_date }}</td>
+                    <td>{{ f.follow_up_type }}</td>
+                    <td class="text-muted small">{{ f.description or '—' }}</td>
+                  </tr>
+                  {% else %}
+                  <tr><td colspan="3" class="text-muted">No follow-ups yet.</td></tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion-item">
+        <h2 class="accordion-header">
+          <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#rv">
+            Resume versions <span class="badge bg-primary ms-2">{{ resumes | length }}</span>
+          </button>
+        </h2>
+        <div id="rv" class="accordion-collapse collapse" data-bs-parent="#detailAccordion">
+          <div class="accordion-body">
+            <form method="post" action="{{ url_for('applications.add_resume_version', app_id=app.id) }}" class="row g-2 mb-3 small border rounded p-3 bg-light">
+              <div class="col-md-6">
+                <label class="form-label">Resume name <span class="text-danger">*</span></label>
+                <input type="text" class="form-control form-control-sm" name="resume_name" required placeholder="e.g. Backend_v3.pdf">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Notes</label>
+                <input type="text" class="form-control form-control-sm" name="resume_notes" placeholder="What you emphasized">
+              </div>
+              <div class="col-12 text-end">
+                <button type="submit" class="btn btn-sm btn-primary">Add resume version</button>
+              </div>
+            </form>
+            <div class="table-responsive">
+              <table class="table table-sm table-bordered bg-white mb-0">
+                <thead class="table-light"><tr><th>Name</th><th>Notes</th><th>Added</th></tr></thead>
+                <tbody>
+                  {% for r in resumes %}
+                  <tr>
+                    <td>{{ r.resume_name }}</td>
+                    <td class="text-muted small">{{ r.resume_notes or '—' }}</td>
+                    <td class="text-muted small text-nowrap">{{ r.created_at }}</td>
+                  </tr>
+                  {% else %}
+                  <tr><td colspan="3" class="text-muted">No resume versions yet.</td></tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion-item">
+        <h2 class="accordion-header">
+          <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#iv">
+            Interviews <span class="badge bg-primary ms-2">{{ interviews | length }}</span>
+          </button>
+        </h2>
+        <div id="iv" class="accordion-collapse collapse" data-bs-parent="#detailAccordion">
+          <div class="accordion-body">
+            <form method="post" action="{{ url_for('applications.add_interview', app_id=app.id) }}" class="row g-2 mb-3 small border rounded p-3 bg-light">
+              <div class="col-md-4">
+                <label class="form-label">Date &amp; time <span class="text-danger">*</span></label>
+                <input type="datetime-local" class="form-control form-control-sm" name="interview_date" required>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Type <span class="text-danger">*</span></label>
+                <input type="text" class="form-control form-control-sm" name="interview_type" required placeholder="Phone, onsite, panel…">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Notes</label>
+                <input type="text" class="form-control form-control-sm" name="interview_notes" placeholder="Topics, feedback…">
+              </div>
+              <div class="col-12 text-end">
+                <button type="submit" class="btn btn-sm btn-primary">Add interview</button>
+              </div>
+            </form>
+            <div class="table-responsive">
+              <table class="table table-sm table-bordered bg-white mb-0">
+                <thead class="table-light"><tr><th>When</th><th>Type</th><th>Notes</th></tr></thead>
+                <tbody>
+                  {% for i in interviews %}
+                  <tr>
+                    <td class="text-nowrap">{{ i.interview_date }}</td>
+                    <td>{{ i.interview_type }}</td>
+                    <td class="text-muted small">{{ i.interview_notes or '—' }}</td>
+                  </tr>
+                  {% else %}
+                  <tr><td colspan="3" class="text-muted">No interviews yet.</td></tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

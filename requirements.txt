@@ -1,0 +1,11 @@
+# Web framework — routes, templates, sessions, request handling
+Flask>=3.0.0,<4.0.0
+
+# Official MySQL driver for Python — direct SQL (no ORM)
+mysql-connector-python>=8.3.0,<10.0.0
+
+# Load DB_HOST, SECRET_KEY, etc. from a .env file into os.environ
+python-dotenv>=1.0.0,<2.0.0
+
+# Password hashing (generate_password_hash, check_password_hash)
+Werkzeug>=3.0.0,<4.0.0

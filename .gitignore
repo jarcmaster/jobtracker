@@ -1,0 +1,21 @@
+# Never commit real secrets — .env holds DB password and SECRET_KEY locally.
+.env
+
+# Python bytecode and virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+venv/
+.venv/
+env/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Flask
+instance/
+*.log

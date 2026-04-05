@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Login — Angelica Job Tracker{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6 col-lg-5">
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <h1 class="h4 mb-3">Log in</h1>
+        <p class="text-muted small">Session-based login: Flask stores your user id in a signed cookie after you authenticate.</p>
+        <form method="post" action="{{ url_for('auth.login') }}" novalidate>
+          {% if request.args.get('next') %}
+          <input type="hidden" name="next" value="{{ request.args.get('next') | e }}">
+          {% endif %}
+          <div class="mb-3">
+            <label for="email" class="form-label">Email</label>
+            <input type="email" class="form-control" id="email" name="email" required
+                   placeholder="you@example.com" value="{{ email }}">
+          </div>
+          <div class="mb-3">
+            <label for="password" class="form-label">Password</label>
+            <input type="password" class="form-control" id="password" name="password" required
+                   placeholder="Your password">
+          </div>
+          <button type="submit" class="btn btn-primary w-100">Log in</button>
+        </form>
+        <p class="mt-3 mb-0 small text-center">
+          No account? <a href="{{ url_for('auth.register') }}">Register</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

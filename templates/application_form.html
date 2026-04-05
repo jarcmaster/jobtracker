@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}{{ form_title }} — Angelica Job Tracker{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">{{ form_title }}</h1>
+<p class="text-muted small">Required fields are validated again on the server — never trust the browser alone.</p>
+
+<form method="post" action="{{ action_url }}" class="card shadow-sm">
+  <div class="card-body row g-3">
+    <div class="col-md-6">
+      <label for="company_name" class="form-label">Company name <span class="text-danger">*</span></label>
+      <input type="text" class="form-control" id="company_name" name="company_name" required
+             placeholder="e.g. Northwind LLC" value="{{ app.company_name | default('', true) }}">
+    </div>
+    <div class="col-md-6">
+      <label for="job_title" class="form-label">Job title <span class="text-danger">*</span></label>
+      <input type="text" class="form-control" id="job_title" name="job_title" required
+             placeholder="e.g. Software Engineer I" value="{{ app.job_title | default('', true) }}">
+    </div>
+    <div class="col-md-6">
+      <label for="location" class="form-label">Location</label>
+      <input type="text" class="form-control" id="location" name="location"
+             placeholder="City, State or 'USA'" value="{{ app.location | default('', true) }}">
+    </div>
+    <div class="col-md-3">
+      <label for="work_mode" class="form-label">Work mode</label>
+      <select class="form-select" id="work_mode" name="work_mode">
+        {% for w in work_modes %}
+        <option value="{{ w }}" {% if app.work_mode == w %}selected{% endif %}>{{ w }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label for="salary_range" class="form-label">Salary range</label>
+      <input type="text" class="form-control" id="salary_range" name="salary_range"
+             placeholder="e.g. 80k–95k" value="{{ app.salary_range | default('', true) }}">
+    </div>
+    <div class="col-md-4">
+      <label for="source" class="form-label">Source</label>
+      <select class="form-select" id="source" name="source">
+        {% for s in sources %}
+        <option value="{{ s }}" {% if app.source == s %}selected{% endif %}>{{ s }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-4">
+      <label for="status" class="form-label">Status <span class="text-danger">*</span></label>
+      <select class="form-select" id="status" name="status" required>
+        {% for s in statuses %}
+        <option value="{{ s }}" {% if app.status == s %}selected{% endif %}>{{ s }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-4">
+      <label for="date_applied" class="form-label">Date applied</label>
+      {# After a failed POST, date_applied is a string; from MySQL it is a date object. #}
+      <input type="date" class="form-control" id="date_applied" name="date_applied"
+             value="{% if app.date_applied %}{% if app.date_applied is string %}{{ app.date_applied }}{% else %}{{ app.date_applied.strftime('%Y-%m-%d') }}{% endif %}{% endif %}">
+    </div>
+    <div class="col-12">
+      <label for="notes" class="form-label">Notes</label>
+      <textarea class="form-control" id="notes" name="notes" rows="4"
+                placeholder="Recruiter name, links, prep ideas…">{{ app.notes | default('', true) }}</textarea>
+    </div>
+  </div>
+  <div class="card-footer bg-white d-flex gap-2 justify-content-end">
+    <a href="{{ url_for('applications.applications_list') }}" class="btn btn-outline-secondary">Cancel</a>
+    <button type="submit" class="btn btn-primary">Save</button>
+  </div>
+</form>
+{% endblock %}

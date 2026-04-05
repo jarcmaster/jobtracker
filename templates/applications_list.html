@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Applications — Angelica Job Tracker{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h3 mb-0">Job applications</h1>
+  <a href="{{ url_for('applications.application_new') }}" class="btn btn-primary">New application</a>
+</div>
+
+<div class="card shadow-sm mb-4">
+  <div class="card-header bg-white fw-semibold">Search &amp; filters</div>
+  <div class="card-body">
+    <!-- GET form: filters appear in the URL and are easy to bookmark/share -->
+    <form class="row g-2 align-items-end" method="get" action="{{ url_for('applications.applications_list') }}">
+      <div class="col-md-3">
+        <label class="form-label small mb-0" for="company">Company contains</label>
+        <input type="text" class="form-control" id="company" name="company"
+               placeholder="e.g. Acme" value="{{ filters.company }}">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small mb-0" for="status">Status</label>
+        <select class="form-select" id="status" name="status">
+          <option value="">Any</option>
+          {% for s in statuses %}
+          <option value="{{ s }}" {% if filters.status == s %}selected{% endif %}>{{ s }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small mb-0" for="source">Source</label>
+        <select class="form-select" id="source" name="source">
+          <option value="">Any</option>
+          {% for s in sources %}
+          <option value="{{ s }}" {% if filters.source == s %}selected{% endif %}>{{ s }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small mb-0" for="work_mode">Work mode</label>
+        <select class="form-select" id="work_mode" name="work_mode">
+          <option value="">Any</option>
+          {% for w in work_modes %}
+          <option value="{{ w }}" {% if filters.work_mode == w %}selected{% endif %}>{{ w }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3 d-flex gap-2">
+        <button type="submit" class="btn btn-outline-primary flex-grow-1">Apply</button>
+        <a href="{{ url_for('applications.applications_list') }}" class="btn btn-outline-secondary">Reset</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0 align-middle">
+        <thead class="table-light">
+          <tr>
+            <th>Company</th>
+            <th>Title</th>
+            <th>Location</th>
+            <th>Mode</th>
+            <th>Source</th>
+            <th>Status</th>
+            <th>Applied</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in applications %}
+          <tr>
+            <td><a href="{{ url_for('applications.application_detail', app_id=a.id) }}">{{ a.company_name }}</a></td>
+            <td>{{ a.job_title }}</td>
+            <td class="text-muted small">{{ a.location or '—' }}</td>
+            <td><span class="badge text-bg-light border">{{ a.work_mode }}</span></td>
+            <td class="small">{{ a.source }}</td>
+            <td><span class="badge text-bg-secondary">{{ a.status }}</span></td>
+            <td class="text-muted small">{{ a.date_applied or '—' }}</td>
+            <td class="text-end">
+              <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('applications.application_edit', app_id=a.id) }}">Edit</a>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="8" class="text-center text-muted py-4">No applications match your filters yet.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

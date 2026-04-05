@@ -1,0 +1,56 @@
+# docker-compose.yml — runs Flask + MySQL together on one virtual network.
+#
+# Key ideas for Angelica:
+# - Each service is a container. They talk by SERVICE NAME (DNS), not localhost.
+# - DB_HOST for the web container must be the MySQL service name: mysql_db.
+#   Inside the web container, "localhost" would mean the web container itself,
+#   where MySQL is NOT running — connection would fail.
+# - volumes: mysql_data persists database files on the host so data survives
+#   container restarts.
+# - ports: "5000:5000" maps host port 5000 to container port 5000 (browser → Flask).
+#          "3306:3306" exposes MySQL on the host (optional; useful for GUI tools).
+
+services:
+  mysql_db:
+    image: mysql:8.0
+    container_name: angelica_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-rootroot}
+      MYSQL_DATABASE: ${DB_NAME:-angelica}
+    ports:
+      - "3306:3306"
+    volumes:
+      # Named volume: Docker stores MySQL data files here
+      - mysql_data:/var/lib/mysql
+      # Optional: auto-run schema on first start (MySQL runs .sql in this dir)
+      - ./init_db.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    # Inside the MySQL container, mysqladmin uses MYSQL_ROOT_PASSWORD from the image env.
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+      start_period: 40s
+
+  web:
+    build: .
+    container_name: angelica_flask
+    restart: unless-stopped
+    depends_on:
+      mysql_db:
+        condition: service_healthy
+    ports:
+      - "5000:5000"
+    environment:
+      DB_HOST: mysql_db
+      DB_PORT: "3306"
+      DB_USER: root
+      DB_PASSWORD: ${DB_PASSWORD:-rootroot}
+      DB_NAME: ${DB_NAME:-angelica}
+      SECRET_KEY: ${SECRET_KEY:-docker_change_me_in_production}
+      FLASK_ENV: ${FLASK_ENV:-development}
+    command: python app.py
+
+volumes:
+  mysql_data:

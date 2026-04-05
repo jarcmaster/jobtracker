@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Angelica Job Tracker{% endblock %}
+{% block content %}
+<h1 class="h3 mb-4">Dashboard</h1>
+<p class="text-muted">Counts below are computed with SQL <code>COUNT</code> queries scoped to your user id.</p>
+
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body">
+        <div class="text-muted small">Total applications</div>
+        <div class="display-6 fw-semibold text-primary">{{ total_apps }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body">
+        <div class="text-muted small">Interviews tracked</div>
+        <div class="display-6 fw-semibold text-info">{{ total_interviews }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body">
+        <div class="text-muted small">Offers</div>
+        <div class="display-6 fw-semibold text-success">{{ total_offers }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body">
+        <div class="text-muted small">Rejected</div>
+        <div class="display-6 fw-semibold text-danger">{{ total_rejected }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white fw-semibold">Applications by status</div>
+      <div class="card-body p-0">
+        <table class="table table-sm mb-0">
+          <thead class="table-light"><tr><th>Status</th><th class="text-end">Count</th></tr></thead>
+          <tbody>
+            {% for row in by_status %}
+            <tr>
+              <td>{{ row.status }}</td>
+              <td class="text-end">{{ row.cnt }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="2" class="text-muted px-3 py-3">No applications yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <span class="fw-semibold">Recent applications</span>
+        <a href="{{ url_for('applications.applications_list') }}" class="btn btn-sm btn-outline-primary">View all</a>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover mb-0 align-middle">
+            <thead class="table-light">
+              <tr>
+                <th>Company</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Applied</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for a in recent %}
+              <tr>
+                <td><a href="{{ url_for('applications.application_detail', app_id=a.id) }}">{{ a.company_name }}</a></td>
+                <td>{{ a.job_title }}</td>
+                <td><span class="badge text-bg-secondary">{{ a.status }}</span></td>
+                <td class="text-muted small">{{ a.date_applied or '—' }}</td>
+              </tr>
+              {% else %}
+              <tr><td colspan="4" class="text-muted px-3 py-3">Add your first application to see it here.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
